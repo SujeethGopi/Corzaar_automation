@@ -440,17 +440,31 @@ public void refund_claims_page_heading_should_be_displayed() {
     System.out.println("Verified heading: " + heading.getText());
 }
 
+
 @Then("Total Claims should be zero")
 public void total_claims_should_be_zero() {
 
-        WebElement totalClaims = wait.until(
+    WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(10));
+
+    WebElement totalClaimsElement = wait.until(
         ExpectedConditions.visibilityOfElementLocated(
-            By.xpath("//*[contains(normalize-space(.), 'Total Claims')]")
+            By.xpath("//*[contains(text(),'Total Claims:')]")
         )
     );
-String actualText = totalClaims.getText().trim();
-Assert.assertTrue("Expected Total Claims to be zero, but found: " + actualText, actualText.matches("(?).*Total Claims\\s*:?\\s*0.*"));
-    System.out.println("Verified Total Claims: 0");
+
+    String actualText = totalClaimsElement.getText();
+
+    System.out.println("Total Claims text: " + actualText);
+
+    String count = actualText.replaceAll("[^0-9]", "");
+
+    Assert.assertEquals(
+        "Expected Total Claims to be zero",
+        "0",
+        count
+    );
+
+    System.out.println("Total Claims verified successfully: 0");
 }
 @Then("Admin should see Refund Claims page")
 public void admin_should_see_refund_claims_page() {
@@ -482,6 +496,25 @@ public void admin_should_see_refund_claims_page() {
             + driver.getCurrentUrl()
         );
     }
+}
+
+@Then("no refund claim records should be displayed")
+public void no_refund_claim_records_should_be_displayed() {
+
+    WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(10));
+
+    WebElement noRecordsMessage = wait.until(
+        ExpectedConditions.visibilityOfElementLocated(
+            By.xpath("//*[contains(text(),'No pending refund requests found.')]")
+        )
+    );
+
+    Assert.assertTrue(
+        "No refund claim records message is not displayed",
+        noRecordsMessage.isDisplayed()
+    );
+
+    System.out.println("No refund claim records verified successfully!");
 }
 @When("Super Admin clicks Merchant Payouts")
 public void super_admin_clicks_merchant_payouts() {
