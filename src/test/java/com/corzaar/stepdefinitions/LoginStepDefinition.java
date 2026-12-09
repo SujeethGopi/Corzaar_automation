@@ -625,6 +625,226 @@ public void super_admin_selects_a_merchant_institute() {
     System.out.println("Selected Merchant Institute: "
             + select.getFirstSelectedOption().getText());
 }
+
+@When("Super Admin clicks Audit Trail")
+public void super_admin_clicks_audit_trail() {
+
+    WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(10));
+
+    WebElement auditTrail = wait.until(
+        ExpectedConditions.elementToBeClickable(
+            By.xpath("//a[@href='/admin/audit-logs']")
+        )
+    );
+
+    auditTrail.click();
+
+    wait.until(ExpectedConditions.urlContains("/admin/audit-logs"));
+
+    System.out.println("Audit Trail page opened successfully");
+}
+
+@Then("Audit Trail page should be displayed")
+public void audit_trail_page_should_be_displayed() {
+
+    Assert.assertTrue(
+        "Audit Trail page URL is incorrect",
+        driver.getCurrentUrl().contains("/admin/audit-logs")
+    );
+
+    System.out.println("Audit Trail page verified successfully");
+}
+
+
+@When("Super Admin selects {string} from the audit module filter")
+public void super_admin_selects_audit_module_filter(String module) {
+
+    WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(15));
+
+    By dropdownLocator = By.xpath(
+        "//select[.//option[@value='all']]"
+    );
+
+    WebElement dropdown = wait.until(
+        ExpectedConditions.visibilityOfElementLocated(dropdownLocator)
+    );
+
+    Select select = new Select(dropdown);
+
+    // Print all available dropdown options
+    System.out.println("Available Audit Modules:");
+
+    for (WebElement option : select.getOptions()) {
+        System.out.println(
+            "Text: " + option.getText() +
+            " | Value: " + option.getAttribute("value")
+        );
+    }
+
+    // Match the actual HTML option values
+    String optionValue = module.equals("All Modules")
+            ? "all"
+            : module;
+
+    // Wait until the requested option is available
+    wait.until(driver ->
+        new Select(driver.findElement(dropdownLocator))
+            .getOptions()
+            .stream()
+            .anyMatch(option ->
+                optionValue.equals(option.getAttribute("value"))
+            )
+    );
+
+    // Select using option value
+    select = new Select(driver.findElement(dropdownLocator));
+    select.selectByValue(optionValue);
+
+    String selectedModule = select
+            .getFirstSelectedOption()
+            .getText().trim();
+
+    Assert.assertEquals(module, selectedModule);
+
+    System.out.println("Selected audit module: " + selectedModule);
+}
+
+@Then("the audit module filter should display {string}")
+public void audit_module_filter_should_display(String expectedModule) {
+
+    WebElement dropdown = driver.findElement(
+        By.xpath("//select[option[@value='all' and normalize-space()='All Modules']]")
+    );
+
+    String actualModule = new Select(dropdown)
+        .getFirstSelectedOption().getText().trim();
+
+    Assert.assertEquals(expectedModule, actualModule);
+
+    System.out.println("Verified audit module: " + actualModule);
+}
+
+@Given("Super Admin is on the Audit Trail page")
+public void super_admin_is_on_the_audit_trail_page() {
+
+    super_admin_clicks_audit_trail();
+}
+
+@When("Super Admin searches for an action log {string}")
+public void super_admin_searches_for_action_log(String searchText) {
+
+    WebElement searchBox = driver.findElement(
+        By.xpath("//input[@placeholder='Search action logs...']")
+    );
+
+    searchBox.clear();
+    searchBox.sendKeys(searchText);
+
+    System.out.println("Audit search entered: " + searchText);
+}
+
+@Then("the audit search result should display {string}")
+public void audit_search_result_should_display(String expectedText) {
+
+    WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(10));
+
+    WebElement result = wait.until(
+        ExpectedConditions.visibilityOfElementLocated(
+            By.xpath("//*[contains(translate(normalize-space(.), " +
+                "'ABCDEFGHIJKLMNOPQRSTUVWXYZ','abcdefghijklmnopqrstuvwxyz'), " +
+                "'" + expectedText.toLowerCase() + "')]")
+        )
+    );
+
+    Assert.assertTrue(
+        "Expected audit search result not displayed: " + expectedText,
+        result.isDisplayed()
+    );
+
+    System.out.println("Audit search result verified: " + expectedText);
+}
+
+@When("Super Admin clicks Student Cashouts")
+public void super_admin_clicks_student_cashouts() {
+
+    WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(15));
+
+    WebElement studentCashouts = wait.until(
+        ExpectedConditions.elementToBeClickable(
+            By.xpath("//a[@href='/admin/cashouts']")
+        )
+    );
+
+    studentCashouts.click();
+
+    wait.until(ExpectedConditions.urlContains("/admin/cashouts"));
+
+    System.out.println("Student Cashouts page opened successfully");
+}
+
+@Then("Student Cashouts page should be displayed")
+public void student_cashouts_page_should_be_displayed() {
+
+    WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(10));
+
+    wait.until(ExpectedConditions.urlContains("/admin/cashouts"));
+
+    Assert.assertTrue(
+        "Student Cashouts page URL is incorrect",
+        driver.getCurrentUrl().contains("/admin/cashouts")
+    );
+
+    System.out.println("Student Cashouts page verified successfully!");
+}
+
+
+@Then("Total Cashouts should be zero")
+public void total_cashouts_should_be_zero() {
+
+    WebDriverWait cashoutWait =
+        new WebDriverWait(driver, Duration.ofSeconds(15));
+
+    By cashoutMessage = By.xpath(
+        "//td[contains(.,'No cashout requests found.')]"
+    );
+
+    WebElement message = cashoutWait.until(
+        ExpectedConditions.visibilityOfElementLocated(cashoutMessage)
+    );
+
+    Assert.assertTrue(message.isDisplayed());
+
+    System.out.println("No cashout requests found.");
+    System.out.println("Total Cashouts verified successfully: 0");
+}
+@When("user clicks Logout button")
+public void user_clicks_logout_button() {
+
+    WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(10));
+
+    WebElement logoutButton = wait.until(
+        ExpectedConditions.elementToBeClickable(
+            By.xpath("//*[name()='svg' and contains(@class,'lucide-log-out')]/ancestor::button")
+        )
+    );
+
+    logoutButton.click();
+
+    System.out.println("Logout button clicked successfully");
+}
+@Then("Super Admin login page should be displayed")
+public void super_admin_login_page_should_be_displayed() {
+
+    WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(15));
+
+    wait.until(
+        ExpectedConditions.visibilityOfElementLocated(
+            By.id("super-admin-email")
+        )
+    );
+
+    System.out.println("Super Admin successfully logged out");
+}
 @After
 public void tearDown() {
 	if (driver != null) {
